@@ -4456,7 +4456,7 @@ mergeInto(LibraryManager.library, {
     let serverStrategy = {}
 
     const platformId = 32
-    const sdkVersion = '1.9'
+    const sdkVersion = '1.8'
     const errorReportCMD = 930
     const connnetReportCDM = 940
     const coldStartup = 1
@@ -4716,14 +4716,10 @@ mergeInto(LibraryManager.library, {
     }
 
     let mergeInfo = {}
-    // 注册回调自动上报为 100；未指定时保持主动上报的 107。
     const sendErrorMessage = async function (expName, msg, stack, attachmentSpec) {
       try {
-        const exceptionType = attachmentSpec && attachmentSpec.exceptionType
-          ? String(attachmentSpec.exceptionType)
-          : '107'
         let exceptionUpload = {}
-        exceptionUpload.type = exceptionType
+        exceptionUpload.type = "107"
         exceptionUpload.expName = expName
         exceptionUpload.expMessage = typeof msg === 'object' ? JSON.stringify(msg) : msg
         exceptionUpload.callStack = typeof stack === 'object' ? JSON.stringify(stack) : stack
@@ -4786,7 +4782,7 @@ mergeInto(LibraryManager.library, {
         }
 
         let exceptionUploadPackage = {
-          type: Number(exceptionType),
+          type: 107,
           deviceId: getDeviceId(),
           list: [exceptionUpload]
         }
@@ -4979,13 +4975,13 @@ mergeInto(LibraryManager.library, {
     const jsErrorHandler = function (message, stack) {
       if (strategyEnableState == StrategyEnableState.Enable) {
         const n = normalizeJsError(message, stack)
-        sendErrorMessage('JavaScript Error (platformVendor.onError)', n.message, n.stack, { exceptionType: '100' })
+        sendErrorMessage('JavaScript Error (platformVendor.onError)', n.message, n.stack)
       }
     }
 
     const pageNotFoundHandler = function (result) {
       if (strategyEnableState == StrategyEnableState.Enable) {
-        sendErrorMessage('WX Page Not Found Error', JSON.stringify(result), null, { exceptionType: '100' })
+        sendErrorMessage('WX Page Not Found Error', JSON.stringify(result), null)
       }
     }
     const unhandledRejectionHandler = function (result) {
@@ -5012,7 +5008,7 @@ mergeInto(LibraryManager.library, {
             stack = error && error.stack ? error.stack : ''
           }
         }
-        sendErrorMessage('Unhandle Rejection Promise Error', message, stack, { exceptionType: '100' })
+        sendErrorMessage('Unhandle Rejection Promise Error', message, stack)
 
       }
     }
@@ -5030,7 +5026,7 @@ mergeInto(LibraryManager.library, {
             if (arguments[0] && arguments[0].stack) {
               let message = arguments[0].message
               let stack = arguments[0].stack
-              sendErrorMessage('JavaScript Error(console.error)', message, stack, { exceptionType: '100' })
+              sendErrorMessage('JavaScript Error(console.error)', message, stack)
             }
           }
           oldConsoleError.apply(console, arguments);
